@@ -1,8 +1,8 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { StatCard, RaceCard, PerformanceIndicator, RankingRow } from '@/components/cards'
-import { BarChart3, Zap, Users, Gauge, TrendingUp, Calendar } from 'lucide-react'
+import { StatCard, RaceCard, PerformanceIndicator, RankingRow, GaugeIndicator, LiveStatus, AlertCard, PilotCard } from '@/components/cards'
+import { BarChart3, Zap, Users, Gauge, TrendingUp, Calendar, AlertCircle, CheckCircle } from 'lucide-react'
 
 const Sidebar = dynamic(() => import('@/components/sidebar').then(mod => ({ default: mod.Sidebar })), { ssr: false })
 const Header = dynamic(() => import('@/components/header').then(mod => ({ default: mod.Header })), { ssr: false })
@@ -180,6 +180,69 @@ export default function Dashboard() {
                     </p>
                   </div>
                 ))}
+              </div>
+            </section>
+
+            {/* Status em Tempo Real */}
+            <section>
+              <h3 className="text-lg font-bold text-foreground mb-4">Status em Tempo Real</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <LiveStatus status="online" title="Simulador F1 2024" subtitle="Servidor conectado" />
+                <LiveStatus status="online" title="Sistema de Telemetria" subtitle="Dados entrando em tempo real" />
+                <LiveStatus status="warning" title="Combustível Crítico" subtitle="Nível em 28%" />
+                <LiveStatus status="online" title="Pit Crew Status" subtitle="Pronto para pit stop" />
+              </div>
+            </section>
+
+            {/* Alertas Operacionais */}
+            <section>
+              <h3 className="text-lg font-bold text-foreground mb-4">Central de Alertas</h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <AlertCard 
+                  type="warning" 
+                  title="Temperatura do Motor Elevada" 
+                  message="A temperatura do motor atingiu 98°C. Recomenda-se reduzir potência e verificar sistema de refrigeração."
+                  action={{ label: 'Revisar', onClick: () => {} }}
+                />
+                <AlertCard 
+                  type="info" 
+                  title="Atualização de Estratégia Disponível" 
+                  message="Nova estratégia de pits otimizada com base nas condições atuais da pista foi gerada."
+                  action={{ label: 'Aplicar', onClick: () => {} }}
+                />
+                <AlertCard 
+                  type="success" 
+                  title="Pit Stop Perfeito" 
+                  message="Último pit stop executado com êxito em 2.1s. Recorde pessoal alcançado!"
+                />
+                <AlertCard 
+                  type="danger" 
+                  title="Desgaste de Pneus Crítico" 
+                  message="Pneus traseiros com 96% de desgaste. Pit stop urgente recomendado na próxima volta."
+                  action={{ label: 'Agendar', onClick: () => {} }}
+                />
+              </div>
+            </section>
+
+            {/* Medidores de Performance */}
+            <section>
+              <h3 className="text-lg font-bold text-foreground mb-4">Medidores Críticos</h3>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <GaugeIndicator label="Consumo de Combustível" value={28} max={100} unit="L" icon={<Zap size={20} />} />
+                <GaugeIndicator label="Desgaste de Pneus" value={68} max={100} unit="%" icon={<AlertCircle size={20} />} />
+                <GaugeIndicator label="Temperatura Motor" value={98} max={120} unit="°C" icon={<Gauge size={20} />} />
+                <GaugeIndicator label="Carga DRS" value={85} max={100} unit="%" icon={<Zap size={20} />} />
+              </div>
+            </section>
+
+            {/* Pilotos da Equipe */}
+            <section>
+              <h3 className="text-lg font-bold text-foreground mb-4">Pilotos da Equipe</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <PilotCard name="Henrique Bettega" number={81} abbr="HB" points={265} position={3} imgColor="#dc2626" />
+                <PilotCard name="Max Verstappen" number={1} abbr="MV" points={290} position={1} imgColor="#0ea5e9" />
+                <PilotCard name="Lewis Hamilton" number={44} abbr="LH" points={278} position={2} imgColor="#10b981" />
+                <PilotCard name="Charles Leclerc" number={16} abbr="CL" points={252} position={4} imgColor="#f97316" />
               </div>
             </section>
 

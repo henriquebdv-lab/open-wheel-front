@@ -1,7 +1,8 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { ArrowUp, ArrowDown, TrendingUp } from 'lucide-react'
+import { ArrowUp, ArrowDown, TrendingUp, Zap, Target, AlertCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface StatCardProps {
   label: string
@@ -199,6 +200,165 @@ export function RankingRow({ position, team, points, gap, isPodium }: RankingRow
         <div className="text-right">
           <p className="text-xs text-muted-foreground">Diferença</p>
           <p className="text-sm font-bold text-theme-primary">{gap}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface GaugeProps {
+  label: string
+  value: number
+  max?: number
+  unit?: string
+  icon?: React.ReactNode
+}
+
+export function GaugeIndicator({ label, value, max = 100, unit = '%', icon }: GaugeProps) {
+  const percentage = (value / max) * 100
+  const isWarning = percentage > 80
+  const isDanger = percentage > 95
+
+  return (
+    <div className="p-4 lg:p-6 rounded-lg border border-border bg-surface-3 hover:bg-surface-4 transition-all duration-200">
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <p className="text-xs lg:text-sm text-muted-foreground mb-1">{label}</p>
+          <div className="flex items-baseline gap-2">
+            <p className="text-2xl lg:text-3xl font-bold text-foreground">{value}</p>
+            <p className="text-xs text-muted-foreground">{unit}</p>
+          </div>
+        </div>
+        {icon && (
+          <div className={cn(
+            'p-2 rounded-lg',
+            isDanger ? 'bg-status-danger/20 text-status-danger' : isWarning ? 'bg-status-warning/20 text-status-warning' : 'bg-theme-primary/10 text-theme-primary'
+          )}>
+            {icon}
+          </div>
+        )}
+      </div>
+
+      <div className="h-2 rounded-full bg-surface-4 overflow-hidden">
+        <div
+          className={cn(
+            'h-full rounded-full transition-all duration-500',
+            isDanger ? 'bg-status-danger' : isWarning ? 'bg-status-warning' : 'bg-status-success'
+          )}
+          style={{ width: `${Math.min(percentage, 100)}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+interface LiveStatusProps {
+  status: 'online' | 'offline' | 'warning'
+  title: string
+  subtitle?: string
+}
+
+export function LiveStatus({ status, title, subtitle }: LiveStatusProps) {
+  const statusConfig = {
+    online: { color: 'bg-status-success', pulse: true, label: 'Conectado' },
+    offline: { color: 'bg-status-danger', pulse: false, label: 'Desconectado' },
+    warning: { color: 'bg-status-warning', pulse: true, label: 'Atenção' },
+  }
+
+  const config = statusConfig[status]
+
+  return (
+    <div className="p-4 lg:p-6 rounded-lg border border-border bg-surface-3 hover:bg-surface-4 transition-all">
+      <div className="flex items-start gap-3">
+        <div className="relative">
+          <div className={cn('w-3 h-3 rounded-full', config.color, config.pulse && 'animate-pulse')} />
+          <div className={cn('absolute inset-0 w-3 h-3 rounded-full', config.color, config.pulse && 'animate-pulse opacity-50')} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-foreground truncate">{title}</p>
+          {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+          <p className="text-xs text-muted-foreground mt-2">{config.label}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface AlertCardProps {
+  type: 'info' | 'warning' | 'danger' | 'success'
+  title: string
+  message: string
+  action?: {
+    label: string
+    onClick: () => void
+  }
+}
+
+export function AlertCard({ type, title, message, action }: AlertCardProps) {
+  const typeConfig = {
+    info: { bg: 'bg-status-info/10', border: 'border-status-info/30', text: 'text-status-info', icon: '📊' },
+    warning: { bg: 'bg-status-warning/10', border: 'border-status-warning/30', text: 'text-status-warning', icon: '⚠️' },
+    danger: { bg: 'bg-status-danger/10', border: 'border-status-danger/30', text: 'text-status-danger', icon: '🚨' },
+    success: { bg: 'bg-status-success/10', border: 'border-status-success/30', text: 'text-status-success', icon: '✓' },
+  }
+
+  const config = typeConfig[type]
+
+  return (
+    <div className={cn('p-4 lg:p-6 rounded-lg border', config.bg, config.border)}>
+      <div className="flex items-start gap-3">
+        <span className="text-lg">{config.icon}</span>
+        <div className="flex-1">
+          <h4 className={cn('font-semibold text-sm mb-1', config.text)}>{title}</h4>
+          <p className="text-xs text-muted-foreground mb-3">{message}</p>
+          {action && (
+            <button
+              onClick={action.onClick}
+              className={cn('text-xs font-medium px-3 py-1 rounded-md transition-colors', config.text, 'hover:opacity-80')}
+            >
+              {action.label}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface PilotCardProps {
+  name: string
+  number: number
+  abbr: string
+  points: number
+  position: number
+  imgColor: string
+}
+
+export function PilotCard({ name, number, abbr, points, position, imgColor }: PilotCardProps) {
+  return (
+    <div className="p-4 lg:p-6 rounded-lg border border-border bg-surface-3 hover:bg-surface-4 transition-all duration-200">
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <p className="text-xs text-muted-foreground mb-2">Piloto #{number}</p>
+          <h4 className="text-lg lg:text-xl font-bold text-foreground">{name}</h4>
+          <p className="text-xs text-muted-foreground mt-1">{abbr}</p>
+        </div>
+        <div
+          className="w-10 h-10 lg:w-12 lg:h-12 rounded-lg flex items-center justify-center text-lg font-bold text-white"
+          style={{ backgroundColor: imgColor }}
+        >
+          {abbr.substring(0, 1)}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 pt-4 border-t border-border/50">
+        <div>
+          <p className="text-xs text-muted-foreground">Posição</p>
+          <p className="text-lg font-bold text-theme-primary">#{position}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Pontos</p>
+          <p className="text-lg font-bold text-foreground">{points}</p>
         </div>
       </div>
     </div>
